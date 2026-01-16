@@ -20,6 +20,22 @@ while getopts "d:" opt; do
   esac
 done
 
+# Check if Python 3 is installed
+if ! command -v python3 &> /dev/null; then
+  echo "Python 3 is not installed."
+
+  # Check if Homebrew is installed
+  if command -v brew &> /dev/null; then
+    echo "Installing Python 3 via Homebrew..."
+    brew install python3
+  else
+    echo "Homebrew is not installed. Please install Homebrew first:"
+    echo '  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
+    echo "Then run this script again."
+    exit 1
+  fi
+fi
+
 # Set up virtual environment
 VENV_DIR=".venv"
 if [ ! -d "$VENV_DIR" ]; then
@@ -27,22 +43,15 @@ if [ ! -d "$VENV_DIR" ]; then
   python3 -m venv "$VENV_DIR"
 fi
 
-# Activate virtual environment
-echo "Activating virtual environment..."
-source "$VENV_DIR/bin/activate"
-
 # Install requirements
 echo "Installing requirements..."
-pip install -r requirements.txt
+"$VENV_DIR/bin/pip" install -q -r requirements.txt
 
 # Run the script with or without duration parameter
 if [ -n "$DURATION" ]; then
   echo "Running keep_awake.py with duration: $DURATION"
-  python keep_awake.py -d "$DURATION"
+  "$VENV_DIR/bin/python" keep_awake.py -d "$DURATION"
 else
   echo "Running keep_awake.py indefinitely..."
-  python keep_awake.py
+  "$VENV_DIR/bin/python" keep_awake.py
 fi
-
-# Deactivate virtual environment
-deactivate
